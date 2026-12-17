@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI Concentration Interest</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px 40px; background: #f7f8fa; color: #1f2933;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 580px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; font-weight: 600; }
+  .note { font-size: 14px; color: #52606d; margin: 0 0 16px; }
+  .q, .coach { border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .q { background: #fff; border: 1px solid #dfe3e8; }
+  .coach { background: #f3f1ff; border: 2px solid #7f77dd; }
+  .ql { font-size: 17px; font-weight: 600; margin-bottom: 10px; display: flex; gap: 10px; line-height: 1.35; }
+  .num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #1f2933; color: #fff;
+    font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .ql small { font-weight: 400; color: #52606d; font-size: 14px; }
+  .ch { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #1f2933; outline-offset: 2px; }
+  .c { min-height: 44px; padding: 9px 16px; border-radius: 999px; border: none; font-size: 16px; font-weight: 600;
+    background: var(--bg); color: var(--ink); }
+  .c.topic { border-radius: 12px; font-size: 15px; text-align: left; }
+  .c[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .c[aria-pressed="true"]::before { content: "\2713\00a0"; }
+  .pink { --bg: #f6cfdd; --ink: #72243e; } .sky { --bg: #c3def8; --ink: #0c447c; }
+  .vio { --bg: #d8d5fb; --ink: #3c3489; } .teal { --bg: #b9e8d7; --ink: #085041; }
+  .grn { --bg: #cfe6b4; --ink: #27500a; }
+  #msg { font-size: 15px; min-height: 22px; margin: 4px 0 8px; color: #9b1c1c; }
+  #msg.ok { color: #1e6b34; }
+  .sv { width: 100%; padding: 16px; border-radius: 14px; border: none; background: #1f2933; color: #fff; font-size: 19px; font-weight: 600; }
+  .sv:active { transform: scale(.99); }
+  h2 { font-size: 17px; margin: 24px 0 8px; }
+  .st { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .sb { border-radius: 12px; padding: 10px 4px; text-align: center; font-size: 13px; background: var(--bg); color: var(--ink); }
+  .sb b { display: block; font-size: 22px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff;
+    border: 1px solid #dfe3e8; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 15px; line-height: 1.4; }
+  li .d { display: block; font-size: 13px; color: #52606d; }
+  .rm { width: 44px; height: 44px; border-radius: 50%; border: none; background: #f6cfdd; color: #72243e;
+    font-size: 24px; font-weight: 600; line-height: 1; flex-shrink: 0; padding: 0; }
+  #practice { display: none; background: #d8d5fb; color: #3c3489; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-size: 15px; }
+  .pop { display: none; position: fixed; left: 50%; top: 14px; transform: translateX(-50%); width: calc(100% - 24px);
+    max-width: 520px; background: #fff; border: 3px solid #c81e1e; border-radius: 14px; padding: 16px; z-index: 50; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+  .pop.on { display: block; }
+  .pt { font-size: 19px; font-weight: 600; color: #9b1c1c; margin-bottom: 4px; }
+  .pb { font-size: 15px; line-height: 1.5; }
+  .pop button { margin-top: 14px; width: 100%; padding: 13px; border-radius: 10px; border: none; background: #c81e1e; color: #fff; font-size: 16px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="pop" id="pop" role="alertdialog" aria-labelledby="popTitle" aria-describedby="popMsg">
+  <div class="pt" id="popTitle"></div><div class="pb" id="popMsg"></div>
+  <button id="popOk"></button>
+</div>
+<main class="wrap">
+  <h1>AI Concentration Interest</h1>
+  <p class="note">Fill in the student's status, ask questions 1–3, then tap Save student.</p>
+  <div id="practice">Practice version. Nothing you save here goes to the Sheet.</div>
+
+  <section class="coach">
+    <div class="ql" id="l-stage">Student's Status</div>
+    <div class="ch" id="stage" role="group" aria-labelledby="l-stage"></div>
+  </section>
+  <section class="q">
+    <div class="ql"><span class="num">1</span><span id="l-interest">Would you be interested in an AI Business Integration concentration in the LSUS MBA degree program?</span></div>
+    <div class="ch" id="interest" role="group" aria-labelledby="l-interest"></div>
+  </section>
+  <section class="q">
+    <div class="ql"><span class="num">2</span><span id="l-likely">Would this concentration make you more likely to choose the LSUS MBA degree program?</span></div>
+    <div class="ch" id="likely" role="group" aria-labelledby="l-likely"></div>
+  </section>
+  <section class="q" id="topicBox" hidden>
+    <div class="ql"><span class="num">3</span><span id="l-topics">Which topics would interest you most? <small>(pick any)</small></span></div>
+    <div class="ch" id="topics" role="group" aria-labelledby="l-topics"></div>
+  </section>
+
+  <div id="msg" role="status"></div>
+  <button class="sv" id="save">Save student</button>
+
+  <h2>Your students</h2>
+  <div class="st" id="stats"></div>
+  <ul id="list"></ul>
+</main>
+
+<script>
+(function () {
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxnAxres9EOaoc4ZKTmERWClCdYcjAyEBY5Lkyh57K95HCr8KFPXnyMe3SnuJvOKSwg/exec';
+  var ASK = {
+    stage: [['Prospect', 'sky'], ['Applied', 'vio'], ['Admitted', 'teal']],
+    interest: [['Yes', 'grn'], ['Maybe', 'sky'], ['No', 'pink'], ['No answer', 'vio']],
+    likely: [['More likely', 'grn'], ['No difference', 'sky'], ['Less likely', 'pink'], ['No answer', 'vio']]
+  };
+  var TOPICS = ['AI strategy and leadership', 'AI in marketing and customer experience', 'AI for data analytics and decisions',
+    'AI in operations and automation', 'AI in finance and accounting', 'AI in HR and talent',
+    'AI ethics, risk and governance', 'Using AI tools at work', 'AI in general'];
+  var NONE = 'AI in general';
+  var TOPIC_COLORS = ['sky', 'pink', 'teal', 'vio', 'grn'];
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = {}, topics = [];
+  var base = { counts: { total: 0, Yes: 0, Maybe: 0, No: 0 }, recent: [] };
+  var queue = [], running = false, loaded = !API_URL, storageOk = true, msgTimer, popAction;
+
+  function makeId() {
+    var a = new Uint8Array(20), s = 'a';
+    crypto.getRandomValues(a);
+    a.forEach(function (n) { s += (n % 36).toString(36); });
+    return s;
+  }
+  var COACH;
+  try {
+    COACH = localStorage.getItem('aci_coach');
+    if (!COACH) { COACH = makeId(); localStorage.setItem('aci_coach', COACH); }
+    if (API_URL) queue = JSON.parse(localStorage.getItem('aci_queue') || '[]');
+  } catch (e) { COACH = COACH || makeId(); storageOk = false; queue = []; }
+  function keepQueue() {
+    if (API_URL) try { localStorage.setItem('aci_queue', JSON.stringify(queue)); } catch (e) { storageOk = false; }
+  }
+
+  function button(label, color, cls, onTap) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = cls + ' ' + color; b.textContent = label;
+    b.dataset.v = label; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onTap);
+    return b;
+  }
+  Object.keys(ASK).forEach(function (key) {
+    ASK[key].forEach(function (o) {
+      $(key).appendChild(button(o[0], o[1], 'c', function () {
+        sel[key] = sel[key] === o[0] ? null : o[0];
+        say('');
+        paint();
+      }));
+    });
+  });
+  TOPICS.forEach(function (t, i) {
+    $('topics').appendChild(button(t, TOPIC_COLORS[i % TOPIC_COLORS.length], 'c topic', function () {
+      var had = topics.indexOf(t) >= 0;
+      if (t === NONE) topics = had ? [] : [NONE];
+      else {
+        topics = topics.filter(function (x) { return x !== t && x !== NONE; });
+        if (!had) topics.push(t);
+      }
+      paint();
+    }));
+  });
+  function paint() {
+    var show = sel.interest === 'Yes' || sel.interest === 'Maybe';
+    if (!show) topics = [];
+    $('topicBox').hidden = !show;
+    Object.keys(ASK).forEach(function (key) {
+      [].forEach.call($(key).children, function (b) { b.setAttribute('aria-pressed', String(sel[key] === b.dataset.v)); });
+    });
+    [].forEach.call($('topics').children, function (b) { b.setAttribute('aria-pressed', String(topics.indexOf(b.dataset.v) >= 0)); });
+  }
+  function say(text, ok) {
+    clearTimeout(msgTimer);
+    $('msg').textContent = text; $('msg').className = ok ? 'ok' : '';
+    if (ok) msgTimer = setTimeout(function () { $('msg').textContent = ''; }, 2500);
+  }
+  function popup(title, text, label, action) {
+    $('popTitle').textContent = title; $('popMsg').textContent = text; $('popOk').textContent = label;
+    popAction = action; $('pop').classList.add('on'); $('popOk').focus();
+  }
+  $('popOk').addEventListener('click', function () {
+    $('pop').classList.remove('on');
+    var f = popAction; popAction = null; if (f) f();
+  });
+
+  // What the coach sees = what the Sheet has + anything still on its way there.
+  function view() {
+    var c = Object.assign({}, base.counts), r = base.recent.slice();
+    function bump(e, n) { c.total += n; if (e.interest in c) c[e.interest] += n; }
+    queue.forEach(function (j) {
+      var at = r.findIndex(function (e) { return e.id === (j.entry ? j.entry.id : j.id); });
+      if (j.action === 'saveStudent' && at < 0) { r.unshift(j.entry); bump(j.entry, 1); }
+      if (j.action === 'removeStudent' && at >= 0) { bump(r[at], -1); r.splice(at, 1); }
+    });
+    return { counts: c, recent: r };
+  }
+  function draw() {
+    var v = view();
+    $('stats').innerHTML = '';
+    [['Students', v.counts.total, 'vio'], ['Yes', v.counts.Yes, 'grn'], ['Maybe', v.counts.Maybe, 'sky'], ['No', v.counts.No, 'pink']].forEach(function (x) {
+      var d = document.createElement('div'), b = document.createElement('b');
+      d.className = 'sb ' + x[2]; b.textContent = loaded ? x[1] : '…';
+      d.appendChild(b); d.appendChild(document.createTextNode(x[0])); $('stats').appendChild(d);
+    });
+    $('list').innerHTML = '';
+    if (!v.recent.length) {
+      var li0 = document.createElement('li');
+      li0.textContent = loaded ? 'No students yet.' : 'Loading your students…';
+      $('list').appendChild(li0);
+    }
+    v.recent.slice(0, 5).forEach(function (e) {
+      var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b');
+      b.textContent = e.stage; s.appendChild(b);
+      s.appendChild(document.createTextNode(' · Interested: ' + e.interest));
+      [['Choosing the LSUS MBA: ' + e.likely], e.topics].forEach(function (x) {
+        if (!x.length) return;
+        var d = document.createElement('span'); d.className = 'd'; d.textContent = x.join('; '); s.appendChild(d);
+      });
+      var rm = document.createElement('button');
+      rm.className = 'rm'; rm.type = 'button'; rm.textContent = '−';
+      rm.setAttribute('aria-label', 'Remove this student: ' + e.stage + ', interested: ' + e.interest);
+      rm.addEventListener('click', function () { add({ action: 'removeStudent', id: e.id }); say('Student removed.', true); });
+      li.appendChild(s); li.appendChild(rm); $('list').appendChild(li);
+    });
+  }
+
+  function call(job) {
+    var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 45000);
+    return fetch(API_URL, {
+      method: 'POST', credentials: 'omit', signal: ctl.signal,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ coach: COACH }, job))
+    }).then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
+  }
+  function add(job) { queue.push(job); keepQueue(); draw(); pump(); }
+  // Saves go one at a time, in order. Each has its own code, so a resend never counts a student twice.
+  function pump(isRetry) {
+    if (!API_URL || running || !queue.length) return;
+    running = true;
+    var job = queue[0];
+    call(job).then(function (res) {
+      if (!res.ok && res.code !== 'invalid') throw new Error(res.error);
+      running = false; queue.shift(); keepQueue();
+      if (res.ok) { base = res.data; loaded = true; }
+      else popup('That didn’t save', 'The Sheet didn’t accept that entry. Please refresh the page and add the student again.', 'OK');
+      draw(); pump();
+    }).catch(function () {
+      running = false;
+      if (!isRetry) { setTimeout(function () { pump(true); }, 2000); return; }
+      popup('Not saved to the Sheet yet', storageOk
+        ? 'Your connection may be down. Your entries are kept on this device. Tap Try again when you’re back online.'
+        : 'Your connection may be down. Keep this page open, then tap Try again when you’re back online.', 'Try again', function () { pump(); });
+    });
+  }
+  function load() {
+    call({ action: 'getMyData' }).then(function (res) {
+      if (!res.ok) throw new Error(res.error);
+      if (!loaded) { base = res.data; loaded = true; draw(); }
+    }).catch(function () {
+      if (!loaded) popup('Couldn’t load your students', 'Your connection may be down. Tap Try again.', 'Try again', load);
+    });
+  }
+
+  $('save').addEventListener('click', function () {
+    if (!sel.stage || !sel.interest) { say('Choose the student’s status and an answer to question 1 first.'); return; }
+    add({ action: 'saveStudent', entry: { id: makeId(), stage: sel.stage, interest: sel.interest, likely: sel.likely || 'No answer',
+      topics: TOPICS.filter(function (t) { return topics.indexOf(t) >= 0; }) } });
+    sel = {}; topics = []; paint();
+    say('Student saved.', true);
+  });
+  window.addEventListener('online', function () { pump(); });
+  window.addEventListener('beforeunload', function (e) {
+    if (API_URL && !storageOk && queue.length) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  if (!API_URL) $('practice').style.display = 'block';
+  paint(); draw();
+  if (API_URL) { if (queue.length) pump(); else load(); }
+})();
+</script>
+</body>
+</html>
