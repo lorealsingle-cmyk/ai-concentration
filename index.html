@@ -15,6 +15,11 @@
   .q, .coach { border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
   .q { background: #fff; border: 1px solid #dfe3e8; }
   .coach { background: #f3f1ff; border: 2px solid #7f77dd; }
+  .say { background: #e1f5ee; border: 2px solid #1d9e75; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .say b { display: block; font-size: 14px; color: #085041; margin-bottom: 4px; }
+  .say p { margin: 0; font-size: 17px; line-height: 1.4; }
+  #name { width: 100%; min-height: 48px; padding: 10px 14px; margin-bottom: 16px; border: 2px solid #7f77dd; border-radius: 12px; background: #fff; color: #1f2933; font: inherit; font-size: 16px; }
+  #name:focus { outline: 3px solid #1f2933; outline-offset: 1px; }
   .ql { font-size: 17px; font-weight: 600; margin-bottom: 10px; display: flex; gap: 10px; line-height: 1.35; }
   .num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: #1f2933; color: #fff;
     font-size: 13px; display: flex; align-items: center; justify-content: center; }
@@ -60,19 +65,25 @@
 </div>
 <main class="wrap">
   <h1>AI Concentration Interest</h1>
-  <p class="note">Fill in the student's status, ask questions 1–3, then tap Save student.</p>
+  <p class="note">Fill in the student's name and status, ask questions 1–3, then tap Save student.</p>
   <div id="practice">Practice version. Nothing you save here goes to the Sheet.</div>
 
   <section class="coach">
+    <label class="ql" for="name">Student's Name</label>
+    <input id="name" type="text" maxlength="80" autocomplete="off" autocapitalize="words" spellcheck="false">
     <div class="ql" id="l-stage">Student's Status</div>
     <div class="ch" id="stage" role="group" aria-labelledby="l-stage"></div>
   </section>
+  <section class="say">
+    <b>Read to the student</b>
+    <p>We do not currently offer an AI concentration. We are gathering student feedback to see whether there is interest in one.</p>
+  </section>
   <section class="q">
-    <div class="ql"><span class="num">1</span><span id="l-interest">Would you be interested in an AI Business Integration concentration in the LSUS MBA degree program?</span></div>
+    <div class="ql"><span class="num">1</span><span id="l-interest">If it were offered, would you be interested in an AI Business Integration concentration in the LSUS MBA degree program?</span></div>
     <div class="ch" id="interest" role="group" aria-labelledby="l-interest"></div>
   </section>
   <section class="q">
-    <div class="ql"><span class="num">2</span><span id="l-likely">Would this concentration make you more likely to choose the LSUS MBA degree program?</span></div>
+    <div class="ql"><span class="num">2</span><span id="l-likely">Would having this concentration available make you more likely to choose the LSUS MBA degree program?</span></div>
     <div class="ch" id="likely" role="group" aria-labelledby="l-likely"></div>
   </section>
   <section class="q" id="topicBox" hidden>
@@ -199,15 +210,15 @@
     }
     v.recent.slice(0, 5).forEach(function (e) {
       var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b');
-      b.textContent = e.stage; s.appendChild(b);
-      s.appendChild(document.createTextNode(' · Interested: ' + e.interest));
+      b.textContent = e.name || e.stage; s.appendChild(b);
+      s.appendChild(document.createTextNode((e.name ? ' · ' + e.stage : '') + ' · Interested: ' + e.interest));
       [['Choosing the LSUS MBA: ' + e.likely], e.topics].forEach(function (x) {
         if (!x.length) return;
         var d = document.createElement('span'); d.className = 'd'; d.textContent = x.join('; '); s.appendChild(d);
       });
       var rm = document.createElement('button');
       rm.className = 'rm'; rm.type = 'button'; rm.textContent = '−';
-      rm.setAttribute('aria-label', 'Remove this student: ' + e.stage + ', interested: ' + e.interest);
+      rm.setAttribute('aria-label', 'Remove this student: ' + (e.name ? e.name + ', ' : '') + e.stage + ', interested: ' + e.interest);
       rm.addEventListener('click', function () { add({ action: 'removeStudent', id: e.id }); say('Student removed.', true); });
       li.appendChild(s); li.appendChild(rm); $('list').appendChild(li);
     });
@@ -252,9 +263,9 @@
 
   $('save').addEventListener('click', function () {
     if (!sel.stage || !sel.interest) { say('Choose the student’s status and an answer to question 1 first.'); return; }
-    add({ action: 'saveStudent', entry: { id: makeId(), stage: sel.stage, interest: sel.interest, likely: sel.likely || 'No answer',
+    add({ action: 'saveStudent', entry: { id: makeId(), name: $('name').value.trim(), stage: sel.stage, interest: sel.interest, likely: sel.likely || 'No answer',
       topics: TOPICS.filter(function (t) { return topics.indexOf(t) >= 0; }) } });
-    sel = {}; topics = []; paint();
+    sel = {}; topics = []; $('name').value = ''; paint();
     say('Student saved.', true);
   });
   window.addEventListener('online', function () { pump(); });
